@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17152b">
+<link rel="manifest" href="manifest.json">
+<title>Pequeno Mundo — seu bichinho</title>
+<style>
+:root{color-scheme:dark;--bg:#17152b;--panel:#252342;--line:#49436d;--mint:#9df3c4;--pink:#ff9db8;--yellow:#ffe18a;--muted:#aaa5c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#39315e 0,#17152b 58%);color:#f7f2ff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100vh;padding:18px 14px 30px}
+main{max-width:540px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}.brand{font-size:12px;letter-spacing:2px;color:var(--mint)}.day{font-size:11px;color:var(--muted)}
+.screen{border:3px solid var(--line);border-radius:12px;background:#1d1b35;padding:18px;box-shadow:0 8px 0 #100f20}
+h1{font-size:20px;margin:0 0 5px}.sub{font-size:11px;color:var(--muted);line-height:1.5}
+.petbox{margin:18px 0 14px;background:linear-gradient(#302b50,#24213f);border:2px solid #5b527d;border-radius:9px;min-height:190px;display:grid;place-items:center;position:relative;overflow:hidden}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#aaa0d8 1px,transparent 1px);background-size:23px 23px;opacity:.25}
+.pet{position:relative;font-size:88px;filter:drop-shadow(0 7px 0 #17152b);image-rendering:pixelated;transition:transform .3s}.pet.bounce{animation:bounce .7s ease}
+@keyframes bounce{50%{transform:translateY(-12px) rotate(5deg)}}
+.speech{position:absolute;bottom:9px;font-size:11px;color:var(--mint);background:#17152bce;padding:6px 9px;border:1px solid #5b527d;border-radius:5px;max-width:90%;text-align:center}
+.name{display:flex;gap:8px;align-items:center}.name strong{font-size:16px}.tag{font-size:10px;color:var(--yellow);border:1px solid #716444;padding:3px 6px;border-radius:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.stat{background:var(--panel);padding:10px;border:1px solid var(--line);border-radius:7px}.stathead{display:flex;justify-content:space-between;font-size:11px;margin-bottom:7px}.bar{height:8px;background:#121124;border-radius:10px;overflow:hidden}.fill{height:100%;width:50%;background:var(--mint);transition:width .3s}.fill.warn{background:var(--yellow)}.fill.bad{background:var(--pink)}
+.section{font-size:10px;letter-spacing:1.5px;color:var(--muted);margin:18px 0 9px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.actions button,.secondary{font:inherit;color:#f7f2ff;background:#373255;border:2px solid #625982;border-radius:7px;padding:11px 5px;font-size:11px;cursor:pointer}.actions button:active,.secondary:active{transform:translateY(2px)}button:disabled{opacity:.4}
+.note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:13px}.log{background:#141326;border:1px solid var(--line);border-radius:7px;padding:10px;font-size:10px;line-height:1.7;color:#d3cdea;min-height:55px}
+.footer{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}.secondary{font-size:10px;padding:8px 10px}.grave{font-size:74px}.hidden{display:none!important}
+@media(min-width:480px){.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">▣ PEQUENO MUNDO</div><div class="day" id="clock">DIA 1 · agora</div></div>
+<section class="screen">
+<h1>Um lugarzinho só de vocês</h1><div class="sub">Cuide dele. Observe quem ele vai se tornar.</div>
+<div id="alive">
+<div class="petbox"><div class="stars"></div><div class="pet" id="pet">🐣</div><div class="speech" id="speech">Oi... acho que a gente vai se dar bem.</div></div>
+<div class="name"><strong id="petName">Pip</strong><span class="tag" id="personality">ainda se descobrindo</span></div>
+<div class="sub" id="bio">Ainda não sei muito sobre mim.</div>
+<div class="stats" id="stats"></div>
+<div class="section">O QUE VOCÊ VAI FAZER?</div>
+<div class="actions">
+<button onclick="act('food')">🍎 Alimentar</button><button onclick="act('water')">💧 Dar água</button><button onclick="act('play')">🎾 Brincar</button>
+<button onclick="act('care')">🫶 Carinho</button><button onclick="act('clean')">🧼 Limpar</button><button onclick="act('sleep')">🌙 Descansar</button>
+</div>
+<div class="section">PEQUENOS REGISTROS</div><div class="log" id="log">Você encontrou Pip. O começo de uma história.</div>
+<div class="note">O tempo passa mesmo quando o app está fechado. Por enquanto, o progresso fica salvo neste aparelho e neste navegador.</div>
+</div>
+<div id="dead" class="hidden" style="text-align:center;padding:20px 8px">
+<div class="grave">🪦</div><h1>Um pequeno silêncio</h1><p class="sub" id="memorial"></p><p class="sub">A história de vocês fica registrada aqui. Você pode começar outra quando quiser.</p><button class="secondary" onclick="restart()">Começar uma nova história</button>
+</div>
+<div class="footer"><button class="secondary" onclick="renamePet()">✎ Mudar nome</button><button class="secondary" onclick="showHelp()">? Como funciona</button><button class="secondary" onclick="resetAsk()">Recomeçar</button></div>
+</section>
+</main>
+<script>
+const defaults={name:"Pip",hunger:78,thirst:82,energy:82,hygiene:85,happiness:72,health:100,age:0,neglect:0,dead:false,last:Date.now(),born:Date.now(),traits:{gentle:0,playful:0,independent:0},log:"Você encontrou Pip. O começo de uma história.",stage:0};
+let s;
+try{s=JSON.parse(localStorage.getItem("pequeno-mundo-save"))||structuredClone(defaults)}catch(e){s={...defaults}}
+const $=id=>document.getElementById(id);
+const clamp=n=>Math.max(0,Math.min(100,n));
+function save(){s.last=Date.now();localStorage.setItem("pequeno-mundo-save",JSON.stringify(s))}
+function say(t){s.log=t;$("log").textContent=t}
+function trait(){let a=Object.entries(s.traits).sort((x,y)=>y[1]-x[1])[0];if(a[1]<3)return ["ainda se descobrindo","Ainda não sei muito sobre mim."];return ({gentle:["carinhoso","Gosta de calma e carinho."],playful:["brincalhão","Adora quando vocês brincam juntos."],independent:["curioso","Gosta de explorar o próprio cantinho."]})[a[0]]}
+function sprite(){if(s.dead)return "🪦";if(s.health<25)return "🥺";if(s.energy<20)return "😴";if(s.happiness<25)return "😢";if(s.happiness>78&&s.health>65)return "🐥";return "🐣"}
+function speech(){if(s.health<30)return "Não estou me sentindo nada bem...";if(s.thirst<30)return "Minha boquinha está seca.";if(s.hunger<30)return "Tem alguma comidinha?";if(s.energy<25)return "Queria fechar os olhinhos.";if(s.happiness<30)return "Sinto falta de você.";return ["Que bom dividir esse cantinho contigo.","O que será que existe por aí?","Gosto quando você aparece.","Hoje estou me sentindo bem."][Math.floor(Date.now()/60000)%4]}
+function updateUI(){$("petName").textContent=s.name;$("pet").textContent=sprite();$("personality").textContent=trait()[0];$("bio").textContent=trait()[1];$("speech").textContent=speech();$("clock").textContent=`DIA ${Math.floor(s.age/24)+1} · ${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}`;const defs=[["Fome","hunger","🍎"],["Sede","thirst","💧"],["Energia","energy","⚡"],["Higiene","hygiene","🧼"],["Felicidade","happiness","💗"],["Saúde","health","✚"]];$("stats").innerHTML=defs.map(([n,k,ic])=>`<div class="stat"><div class="stathead"><span>${ic} ${n}</span><b>${Math.round(s[k])}%</b></div><div class="bar"><div class="fill ${s[k]<25?'bad':s[k]<45?'warn':''}" style="width:${s[k]}%"></div></div></div>`).join("");$("alive").classList.toggle("hidden",s.dead);$("dead").classList.toggle("hidden",!s.dead)}
+function tick(){if(s.dead)return;let now=Date.now(),hours=Math.max(0,Math.min(24*30,(now-s.last)/3600000));if(!hours)return;s.age+=hours;s.hunger=clamp(s.hunger-2*hours);s.thirst=clamp(s.thirst-2.7*hours);s.energy=clamp(s.energy-1.15*hours);s.hygiene=clamp(s.hygiene-.8*hours);let low=[s.hunger,s.thirst,s.energy,s.hygiene].filter(v=>v<25).length;s.happiness=clamp(s.happiness-(low?1.4*hours:.25*hours));if(low>=2)s.health=clamp(s.health-1.4*hours);else if(s.hunger>50&&s.thirst>50&&s.hygiene>50)s.health=clamp(s.health+.15*hours);if(low>=3||s.health<20)s.neglect+=hours;else s.neglect=Math.max(0,s.neglect-hours*.5);s.stage=s.neglect>18?2:s.neglect>7?1:0;if(s.health<=0||s.neglect>=48){s.dead=true;$("memorial").textContent=`${s.name} viveu ${Math.max(1,Math.floor(s.age/24)+1)} dia(s). Sua história termina aqui, mas o carinho que você ofereceu fez parte dela.`;say(`${s.name} partiu. A história ficou guardada.`)}save();updateUI()}
+function act(a){if(s.dead)return;tick();if(s.dead)return;const map={food:()=>{s.hunger=clamp(s.hunger+35);s.happiness=clamp(s.happiness+3);s.traits.gentle++;say(`${s.name} comeu com vontade. Que delícia!`)},water:()=>{s.thirst=clamp(s.thirst+42);s.traits.gentle++;say(`${s.name} bebeu água e parece mais confortável.`)},play:()=>{s.happiness=clamp(s.happiness+22);s.energy=clamp(s.energy-12);s.traits.playful+=2;say(`${s.name} se divertiu muito com você!`)},care:()=>{s.happiness=clamp(s.happiness+13);s.health=clamp(s.health+3);s.traits.gentle+=2;say(`${s.name} ficou pertinho de você por um instante.`)},clean:()=>{s.hygiene=clamp(s.hygiene+45);s.happiness=clamp(s.happiness+3);say(`${s.name} agora está limpinho.`)},sleep:()=>{s.energy=clamp(s.energy+35);s.traits.independent++;say(`${s.name} tirou uma soneca gostosa.`)}};map[a]();$("pet").classList.remove("bounce");void $("pet").offsetWidth;$("pet").classList.add("bounce");save();updateUI()}
+function renamePet(){if(s.dead)return;let n=prompt("Como você quer chamar seu bichinho?",s.name);if(n&&n.trim())s.name=n.trim().slice(0,18);save();updateUI()}
+function showHelp(){alert("As barras diminuem com o tempo, mesmo com o app fechado. A personalidade surge das suas escolhas: carinho constrói um jeito gentil, brincadeiras um jeito brincalhão e descanso/tempo sozinho um jeito mais independente. Se várias necessidades ficarem muito baixas por bastante tempo, a saúde cai. A morte é uma mecânica de jogo; o registro fica salvo e você escolhe quando iniciar outra história.")}
+function restart(){s={...structuredClone(defaults),born:Date.now(),last:Date.now()};save();$("memorial").textContent="";updateUI();say("Uma nova história começou.")}
+function resetAsk(){if(confirm("Recomeçar apaga o progresso atual deste bichinho. Quer continuar?"))restart()}
+tick();updateUI();setInterval(()=>{tick();updateUI()},30000);
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
